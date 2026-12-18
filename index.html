@@ -44,9 +44,14 @@
 (function () {
   var q = new URLSearchParams(location.search);
   var num = (q.get("n") || "").replace(/[^0-9]/g, "");
-  var what = (q.get("t") || "").trim().slice(0, 80);
-  var form = q.get("f") === "0" ? "" : "\n출발일:\n인원:\n성함:";
-  var body = (what ? what + " 문의합니다" : "골프 투어 문의합니다") + form;
+  var what = (q.get("t") || "").trim().slice(0, 120);
+  // 블로그 링크: 글에서 눌렀으면 그 글 주소(referrer), 아니면 블로그 주소(b)
+  var ref = document.referrer || "";
+  var blogId = (q.get("b") || "").replace(/[^A-Za-z0-9_-]/g, "");
+  var link = /blog\.naver\.com/.test(ref) ? ref : (blogId ? "https://blog.naver.com/" + blogId : "");
+  var body = "블로그 제목: " + (what || "골프 투어") +
+             "\n블로그 링크: " + link +
+             "\n성함: \n출발일: \n기간: (예: 3박4일)\n인원: ";
   var pretty = num.replace(/^(\d{3})(\d{3,4})(\d{4})$/, "$1-$2-$3");
 
   document.getElementById("what").textContent = what || "골프 투어";
