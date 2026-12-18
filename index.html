@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>골프 투어 문자 문의</title>
+<meta property="og:title" content="📩 문자로 바로 문의하기">
+<meta property="og:description" content="누르면 문자 앱이 열리고 문의 내용이 미리 채워집니다">
+<style>
+  body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#f3f6f2;color:#1d2b1f;
+       display:flex;min-height:100vh;align-items:center;justify-content:center}
+  .box{background:#fff;border-radius:18px;padding:28px 22px;max-width:360px;width:88%;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+  h1{font-size:19px;margin:0 0 6px}
+  .what{color:#2e7d32;font-weight:700;margin:0 0 18px;word-break:keep-all}
+  a.btn,button{display:block;width:100%;box-sizing:border-box;border:0;border-radius:12px;padding:15px;font-size:17px;font-weight:700;
+       text-decoration:none;margin-top:10px;cursor:pointer}
+  a.btn{background:#2e7d32;color:#fff}
+  a.call{background:#e8f0e8;color:#1d2b1f}
+  button{background:#eee;color:#333}
+  pre{text-align:left;background:#f7f7f7;border-radius:10px;padding:12px;font-size:14px;white-space:pre-wrap;margin:14px 0 0}
+  .pc{display:none}
+  .tel{font-size:22px;font-weight:800;margin:6px 0 0}
+  small{display:block;color:#888;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>📩 문자로 문의하기</h1>
+  <p class="what" id="what"></p>
+  <div id="mobile">
+    <a class="btn" id="sms" href="#">문자 앱 열기</a>
+    <a class="btn call" id="call" href="#">📞 전화로 문의</a>
+    <small>문자 앱이 안 열리면 위 버튼을 눌러 주세요</small>
+  </div>
+  <div class="pc" id="pc">
+    <p>휴대폰으로 아래 번호에 문자 주세요</p>
+    <p class="tel" id="tel"></p>
+    <pre id="body"></pre>
+    <button id="copy">문의 문구 복사</button>
+  </div>
+</div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var num = (q.get("n") || "").replace(/[^0-9]/g, "");
+  var what = (q.get("t") || "").trim().slice(0, 80);
+  var form = q.get("f") === "0" ? "" : "\n출발일:\n인원:\n성함:";
+  var body = (what ? what + " 문의합니다" : "골프 투어 문의합니다") + form;
+  var pretty = num.replace(/^(\d{3})(\d{3,4})(\d{4})$/, "$1-$2-$3");
+
+  document.getElementById("what").textContent = what || "골프 투어";
+  var ua = navigator.userAgent;
+  var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var mobile = ios || /Android|Mobile/i.test(ua);
+  // 아이폰은 '&body=', 안드로이드는 '?body='
+  var sms = "sms:" + num + (ios ? "&" : "?") + "body=" + encodeURIComponent(body);
+  document.getElementById("sms").href = sms;
+  document.getElementById("call").href = "tel:" + num;
+
+  if (mobile && num) {
+    setTimeout(function () { location.href = sms; }, 150);
+  } else {
+    document.getElementById("mobile").style.display = "none";
+    document.getElementById("pc").style.display = "block";
+    document.getElementById("tel").textContent = pretty || "번호 없음";
+    document.getElementById("body").textContent = body;
+    document.getElementById("copy").onclick = function () {
+      navigator.clipboard.writeText(body).then(function () {
+        document.getElementById("copy").textContent = "복사했습니다 ✓";
+      });
+    };
+  }
+})();
+</script>
+</body>
+</html>
