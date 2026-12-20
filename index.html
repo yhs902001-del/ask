@@ -45,13 +45,9 @@
   var q = new URLSearchParams(location.search);
   var num = (q.get("n") || "").replace(/[^0-9]/g, "");
   var what = (q.get("t") || "").trim().slice(0, 120);
-  // 블로그 링크: 글에서 눌렀으면 그 글 주소(referrer), 아니면 블로그 주소(b)
-  var ref = document.referrer || "";
+  // 블로그 링크: 항상 블로그 주소(b)만 쓴다 (2026-12-20 사용자 요청 — 글 주소는 PC에서 길게 나오고 늘 받을 수 있는 것도 아님)
   var blogId = (q.get("b") || "").replace(/[^A-Za-z0-9_-]/g, "");
-  // 브라우저는 보통 다른 사이트로 갈 때 주소 앞부분(https://m.blog.naver.com/)만 넘긴다 →
-  // 글 번호(logNo 또는 /아이디/숫자)가 들어 있을 때만 그 글 주소로 쓰고, 아니면 블로그 주소
-  var postRef = /blog\.naver\.com/.test(ref) && /(logNo=\d+|\/[A-Za-z0-9_-]+\/\d{6,})/.test(ref);
-  var link = postRef ? ref : (blogId ? "https://blog.naver.com/" + blogId : "");
+  var link = blogId ? "https://blog.naver.com/" + blogId : "";
   var body = "블로그 제목: " + (what || "골프 투어") +
              "\n블로그 링크: " + link +
              "\n성함: \n출발공항: (예: 인천/부산/청주)\n출발일: \n기간: (예: 3박4일)" +
